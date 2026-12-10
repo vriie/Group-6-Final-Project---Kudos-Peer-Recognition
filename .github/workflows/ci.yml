@@ -1,0 +1,23 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Typecheck (server, tests, React client)
+        run: npm run typecheck
+      - name: Unit + API integration tests (with coverage)
+        run: npm test
+      - name: Build client
+        run: npm run build
+      - name: Load test (100 concurrent users, p95 < 2 s)
+        run: npm run loadtest
